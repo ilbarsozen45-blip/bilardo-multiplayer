@@ -1,0 +1,1355 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>3 Bant Bilardo Online Multiplayer</title>
+  <style>
+    :root {
+      --bg: #0a0f1d;
+      --bg-soft: #10192e;
+      --panel: #17223a;
+      --panel-2: #1f2c49;
+      --line: #2e3f66;
+      --line-soft: #253554;
+      --text: #dce8ff;
+      --text-dim: #9db2d8;
+      --green: #37e2a1;
+      --green-soft: #29bc85;
+      --blue: #5b8dff;
+      --blue-soft: #446fce;
+      --red: #ff6078;
+      --amber: #ffcc66;
+      --shadow: 0 20px 50px rgba(0, 0, 0, 0.45);
+      --radius: 14px;
+      --radius-sm: 10px;
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: Inter, Segoe UI, Roboto, Arial, sans-serif;
+    }
+
+    body {
+      min-height: 100vh;
+      background: radial-gradient(circle at 15% 10%, #182748, var(--bg) 45%);
+      color: var(--text);
+      overflow-x: hidden;
+    }
+
+    .app {
+      max-width: 1500px;
+      margin: 0 auto;
+      padding: 20px;
+      display: grid;
+      gap: 16px;
+    }
+
+    .card {
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      background: linear-gradient(180deg, var(--panel-2), var(--panel));
+      box-shadow: var(--shadow);
+    }
+
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 16px 18px;
+    }
+
+    .title-wrap {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .title {
+      font-size: 1.28rem;
+      font-weight: 760;
+      letter-spacing: 0.2px;
+    }
+
+    .subtitle {
+      font-size: 0.85rem;
+      color: var(--text-dim);
+    }
+
+    .user-pill {
+      border: 1px solid var(--line);
+      background: rgba(7, 10, 20, 0.5);
+      border-radius: 999px;
+      padding: 8px 12px;
+      font-size: 0.8rem;
+      color: #cfe0ff;
+    }
+
+    .layout {
+      display: grid;
+      grid-template-columns: 360px minmax(560px, 1fr) 340px;
+      gap: 14px;
+      min-height: calc(100vh - 130px);
+    }
+
+    .panel-head {
+      padding: 14px 14px;
+      border-bottom: 1px solid var(--line);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      font-weight: 650;
+      color: #cddaf5;
+      font-size: 0.9rem;
+    }
+
+    .panel-body {
+      padding: 14px;
+      display: grid;
+      gap: 12px;
+    }
+
+    .pill {
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      padding: 5px 10px;
+      font-size: 0.74rem;
+      color: #b8caef;
+      background: rgba(8, 12, 22, 0.55);
+      white-space: nowrap;
+    }
+
+    .btn {
+      border: none;
+      border-radius: 10px;
+      padding: 11px 14px;
+      font-size: 0.88rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform 0.14s ease, filter 0.14s ease, opacity 0.2s ease;
+    }
+
+    .btn:hover {
+      transform: translateY(-1px);
+      filter: brightness(1.05);
+    }
+
+    .btn:active {
+      transform: translateY(0);
+    }
+
+    .btn:disabled {
+      cursor: not-allowed;
+      opacity: 0.48;
+      transform: none;
+      filter: none;
+    }
+
+    .btn-green {
+      background: linear-gradient(90deg, var(--green), #66f7c2);
+      color: #053b26;
+    }
+
+    .btn-blue {
+      background: linear-gradient(90deg, var(--blue), #8eaeff);
+      color: #0e2b6f;
+    }
+
+    .btn-red {
+      background: linear-gradient(90deg, #eb6b7d, var(--red));
+      color: #4c0e18;
+    }
+
+    .input {
+      width: 100%;
+      background: rgba(8, 11, 20, 0.78);
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      color: var(--text);
+      padding: 11px 12px;
+      outline: none;
+      transition: border 0.16s ease, box-shadow 0.16s ease;
+    }
+
+    .input:focus {
+      border-color: #66c0ff;
+      box-shadow: 0 0 0 3px rgba(102, 192, 255, 0.2);
+    }
+
+    .lobby-actions {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 10px;
+    }
+
+    .table-list {
+      display: grid;
+      gap: 10px;
+      max-height: 60vh;
+      overflow: auto;
+      padding-right: 3px;
+    }
+
+    .table-item {
+      border: 1px solid var(--line);
+      border-radius: 11px;
+      padding: 10px;
+      background: rgba(10, 15, 28, 0.55);
+      display: grid;
+      gap: 8px;
+    }
+
+    .table-item-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .table-id {
+      font-size: 0.77rem;
+      font-weight: 700;
+      color: #c2d4ff;
+      word-break: break-all;
+    }
+
+    .table-players {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .tag {
+      font-size: 0.73rem;
+      border: 1px solid #365083;
+      background: rgba(53, 76, 124, 0.45);
+      color: #d9e3ff;
+      border-radius: 999px;
+      padding: 4px 8px;
+    }
+
+    .canvas-wrap {
+      position: relative;
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 12px;
+      background: rgba(7, 10, 18, 0.62);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 515px;
+    }
+
+    canvas {
+      width: 100%;
+      max-width: 980px;
+      border: 1px solid var(--line-soft);
+      border-radius: 10px;
+      background: #0b6d4d;
+      touch-action: none;
+      cursor: crosshair;
+    }
+
+    .hud {
+      position: absolute;
+      top: 19px;
+      left: 20px;
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      pointer-events: none;
+    }
+
+    .hud-item {
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      background: rgba(8, 12, 22, 0.68);
+      color: #e0ebff;
+      font-size: 0.74rem;
+      padding: 6px 11px;
+    }
+
+    .power-wrap {
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      overflow: hidden;
+      background: rgba(8, 12, 22, 0.7);
+    }
+
+    .power-bar {
+      width: 0;
+      height: 12px;
+      background: linear-gradient(90deg, #58dcff, #5effb3);
+      transition: width 0.06s linear;
+    }
+
+    .status {
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      background: rgba(8, 12, 22, 0.7);
+      min-height: 82px;
+      padding: 10px;
+      font-size: 0.82rem;
+      line-height: 1.35;
+      color: #d4e4ff;
+      white-space: pre-line;
+    }
+
+    .turn-list {
+      display: grid;
+      gap: 8px;
+      max-height: 220px;
+      overflow: auto;
+      padding-right: 2px;
+    }
+
+    .turn-item {
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      padding: 10px;
+      background: rgba(7, 10, 20, 0.63);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .turn-item.active {
+      border-color: rgba(55, 226, 161, 0.6);
+      box-shadow: inset 0 0 0 1px rgba(55, 226, 161, 0.5);
+      background: rgba(18, 50, 40, 0.4);
+    }
+
+    .turn-name {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.84rem;
+      max-width: 180px;
+      overflow: hidden;
+      white-space: nowrap;
+      text-overflow: ellipsis;
+    }
+
+    .dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: #7388b5;
+      box-shadow: 0 0 0 2px rgba(115, 136, 181, 0.2);
+      flex-shrink: 0;
+    }
+
+    .turn-item.active .dot {
+      background: var(--green);
+      box-shadow: 0 0 12px rgba(55, 226, 161, 0.8);
+    }
+
+    .score {
+      border: 1px solid #3d5a93;
+      border-radius: 999px;
+      padding: 4px 8px;
+      font-size: 0.76rem;
+      font-weight: 700;
+      color: #c7d8ff;
+      background: rgba(35, 47, 77, 0.55);
+    }
+
+    .chat-box {
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      background: rgba(8, 12, 22, 0.74);
+      height: 290px;
+      overflow: auto;
+      padding: 10px;
+      display: grid;
+      align-content: start;
+      gap: 8px;
+    }
+
+    .chat-item {
+      border: 1px solid #354d7c;
+      border-radius: 8px;
+      background: rgba(20, 31, 53, 0.65);
+      padding: 7px 8px;
+      font-size: 0.8rem;
+      color: #d8e5ff;
+      line-height: 1.3;
+      word-break: break-word;
+    }
+
+    .chat-meta {
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+      color: #9db1dc;
+      font-size: 0.72rem;
+      margin-bottom: 4px;
+    }
+
+    .chat-send {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 8px;
+    }
+
+    .banner {
+      border-radius: 10px;
+      border: 1px solid;
+      padding: 10px;
+      font-size: 0.82rem;
+      line-height: 1.35;
+    }
+
+    .banner.good {
+      border-color: rgba(55, 226, 161, 0.6);
+      background: rgba(18, 53, 40, 0.46);
+      color: #d5ffea;
+    }
+
+    .banner.bad {
+      border-color: rgba(255, 96, 120, 0.6);
+      background: rgba(61, 20, 29, 0.55);
+      color: #ffd9e0;
+    }
+
+    .empty {
+      border: 1px dashed var(--line);
+      border-radius: 10px;
+      padding: 14px;
+      text-align: center;
+      color: var(--text-dim);
+      font-size: 0.82rem;
+      background: rgba(8, 12, 22, 0.35);
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    .modal-wrap {
+      position: fixed;
+      inset: 0;
+      background: rgba(4, 6, 12, 0.74);
+      backdrop-filter: blur(5px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 200;
+    }
+
+    .modal {
+      width: min(460px, 92vw);
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      background: linear-gradient(180deg, #1e2840, #172239);
+      box-shadow: var(--shadow);
+      overflow: hidden;
+    }
+
+    .modal-head {
+      padding: 14px 16px;
+      border-bottom: 1px solid var(--line);
+      font-size: 1rem;
+      font-weight: 700;
+    }
+
+    .modal-body {
+      padding: 14px;
+      display: grid;
+      gap: 10px;
+    }
+
+    .modal-foot {
+      border-top: 1px solid var(--line);
+      padding: 12px 14px;
+      display: flex;
+      justify-content: flex-end;
+      gap: 8px;
+    }
+
+    .socket-row {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 8px;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      padding: 10px;
+      background: rgba(8, 12, 22, 0.52);
+    }
+
+    .hint {
+      font-size: 0.74rem;
+      color: var(--text-dim);
+      line-height: 1.35;
+    }
+
+    @media (max-width: 1280px) {
+      .layout {
+        grid-template-columns: 1fr;
+      }
+
+      .canvas-wrap {
+        min-height: 410px;
+      }
+
+      .chat-box {
+        height: 220px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header class="card topbar">
+      <div class="title-wrap">
+        <h1 class="title">ONLINE 3 BANT BİLARDO</h1>
+        <p class="subtitle">Socket.io ile gerçek zamanlı multiplayer carom sistemi</p>
+      </div>
+      <div class="user-pill" id="userPill">Oyuncu: -</div>
+    </header>
+
+    <main class="layout">
+      <section class="card">
+        <div class="panel-head">
+          <span>Ana Sayfa</span>
+          <span class="pill" id="tableCountPill">0 masa</span>
+        </div>
+        <div class="panel-body">
+          <div class="socket-row">
+            <input id="socketUrlInput" class="input" placeholder="Socket URL" />
+            <button id="connectBtn" class="btn btn-blue">Sunucuya Bağlan</button>
+            <p class="hint">Aynı domainde backend varsa boş bırakabilirsin.</p>
+          </div>
+
+          <div class="lobby-actions">
+            <button id="createTableBtn" class="btn btn-green">Masa Oluştur</button>
+            <button id="leaveBtn" class="btn btn-red hidden">Masadan Çık</button>
+          </div>
+
+          <div id="openTables" class="table-list"></div>
+        </div>
+      </section>
+
+      <section class="card">
+        <div class="panel-head">
+          <span>3 Bant Oyun Alanı</span>
+          <span class="pill" id="tableStatePill">Masada değil</span>
+        </div>
+        <div class="panel-body">
+          <div class="canvas-wrap">
+            <canvas id="gameCanvas" width="980" height="560"></canvas>
+            <div class="hud">
+              <div class="hud-item" id="turnHud">Sıra: -</div>
+              <div class="hud-item" id="phaseHud">Durum: Bekleme</div>
+              <div class="hud-item" id="ruleHud">3 Bant: 0 · Kırmızı: ✗ · Sarı: ✗</div>
+            </div>
+          </div>
+          <div class="power-wrap">
+            <div class="power-bar" id="powerBar"></div>
+          </div>
+          <div id="statusBox" class="status">Sunucuya bağlanıp bir masa seç.</div>
+          <div id="bannerWrap"></div>
+        </div>
+      </section>
+
+      <section class="card">
+        <div class="panel-head">
+          <span>Oyuncular & Chat</span>
+          <span class="pill" id="socketStatePill">Socket: Kapalı</span>
+        </div>
+        <div class="panel-body">
+          <div id="turnList" class="turn-list"></div>
+          <div id="chatBox" class="chat-box"></div>
+          <div class="chat-send">
+            <input id="chatInput" class="input" maxlength="220" placeholder="Mesaj yaz" />
+            <button id="sendChatBtn" class="btn btn-blue">Gönder</button>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <div id="nicknameModal" class="modal-wrap">
+    <div class="modal">
+      <div class="modal-head">Nickname Gir</div>
+      <div class="modal-body">
+        <input id="nicknameInput" class="input" maxlength="20" placeholder="Oyuncu adı" />
+        <p class="hint">2-20 karakter arası nickname kullan.</p>
+      </div>
+      <div class="modal-foot">
+        <button id="saveNicknameBtn" class="btn btn-green">Devam Et</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="https://cdn.socket.io/4.7.5/socket.io.min.js"></script>
+  <script>
+    const MAX_PLAYERS = 6;
+    const TABLE_W = 980;
+    const TABLE_H = 560;
+    const BALL_R = 12;
+
+    const appState = {
+      socket: null,
+      connected: false,
+      socketUrl: "",
+      playerId: null,
+      nickname: "",
+      tableId: null,
+      table: null,
+      lobbyTables: [],
+      lastBannerKey: "",
+      lastShotNoAnimated: 0,
+      animating: false,
+      animationQueue: [],
+      dragging: false,
+      dragStart: null,
+      dragCurrent: null,
+      renderBalls: [
+        { id: "cue", color: "#ffffff", x: TABLE_W * 0.28, y: TABLE_H * 0.5, vx: 0, vy: 0 },
+        { id: "red", color: "#ef4c5a", x: TABLE_W * 0.68, y: TABLE_H * 0.43, vx: 0, vy: 0 },
+        { id: "yellow", color: "#ffd34f", x: TABLE_W * 0.74, y: TABLE_H * 0.57, vx: 0, vy: 0 }
+      ],
+      powerValue: 0,
+      aimEnabled: false
+    };
+
+    const ui = {
+      userPill: document.getElementById("userPill"),
+      socketUrlInput: document.getElementById("socketUrlInput"),
+      connectBtn: document.getElementById("connectBtn"),
+      createTableBtn: document.getElementById("createTableBtn"),
+      leaveBtn: document.getElementById("leaveBtn"),
+      openTables: document.getElementById("openTables"),
+      tableCountPill: document.getElementById("tableCountPill"),
+      tableStatePill: document.getElementById("tableStatePill"),
+      turnHud: document.getElementById("turnHud"),
+      phaseHud: document.getElementById("phaseHud"),
+      ruleHud: document.getElementById("ruleHud"),
+      statusBox: document.getElementById("statusBox"),
+      powerBar: document.getElementById("powerBar"),
+      turnList: document.getElementById("turnList"),
+      chatBox: document.getElementById("chatBox"),
+      chatInput: document.getElementById("chatInput"),
+      sendChatBtn: document.getElementById("sendChatBtn"),
+      socketStatePill: document.getElementById("socketStatePill"),
+      bannerWrap: document.getElementById("bannerWrap"),
+      nicknameModal: document.getElementById("nicknameModal"),
+      nicknameInput: document.getElementById("nicknameInput"),
+      saveNicknameBtn: document.getElementById("saveNicknameBtn")
+    };
+
+    const canvas = document.getElementById("gameCanvas");
+    const ctx = canvas.getContext("2d");
+
+    function esc(v) {
+      return String(v)
+        .replaceAll("&", "&amp;")
+        .replaceAll("<", "&lt;")
+        .replaceAll(">", "&gt;")
+        .replaceAll('"', "&quot;")
+        .replaceAll("'", "&#039;");
+    }
+
+    function fmtTime(ts) {
+      const d = new Date(ts || Date.now());
+      const h = String(d.getHours()).padStart(2, "0");
+      const m = String(d.getMinutes()).padStart(2, "0");
+      const s = String(d.getSeconds()).padStart(2, "0");
+      return `${h}:${m}:${s}`;
+    }
+
+    function nicknameOk(n) {
+      return String(n || "").trim().replace(/[<>]/g, "").slice(0, 20);
+    }
+
+    function pointOnCanvas(e) {
+      const rect = canvas.getBoundingClientRect();
+      return {
+        x: (e.clientX - rect.left) * (canvas.width / rect.width),
+        y: (e.clientY - rect.top) * (canvas.height / rect.height)
+      };
+    }
+
+    function ballById(id) {
+      return appState.renderBalls.find(b => b.id === id) || null;
+    }
+
+    function currentTurnPlayer() {
+      const t = appState.table;
+      if (!t || !Array.isArray(t.players)) return null;
+      return t.players[t.turnIndex] || null;
+    }
+
+    function isMyTurn() {
+      const p = currentTurnPlayer();
+      return !!(p && p.id === appState.playerId);
+    }
+
+    function canShoot() {
+      const t = appState.table;
+      if (!appState.connected) return false;
+      if (!t) return false;
+      if (t.status !== "playing") return false;
+      if (t.phase !== "aiming") return false;
+      if (!isMyTurn()) return false;
+      if (appState.animating) return false;
+      return true;
+    }
+
+    function defaultSocketUrl() {
+      const explicit = window.localStorage.getItem("carom_socket_url") || "";
+      if (explicit) return explicit;
+      if (location.protocol.startsWith("http")) {
+        return location.origin;
+      }
+      return "http://localhost:3000";
+    }
+
+    function setStatus(txt) {
+      ui.statusBox.textContent = txt;
+    }
+
+    function showBanner(type, text, key = "") {
+      const uniq = `${type}|${text}|${key}`;
+      if (uniq === appState.lastBannerKey) return;
+      appState.lastBannerKey = uniq;
+      ui.bannerWrap.innerHTML = `<div class="banner ${type === "good" ? "good" : "bad"}">${esc(text)}</div>`;
+    }
+
+    function clearBanner() {
+      ui.bannerWrap.innerHTML = "";
+      appState.lastBannerKey = "";
+    }
+
+    function drawTable() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+      ctx.fillStyle = "#4c321e";
+      ctx.fillRect(8, 8, canvas.width - 16, canvas.height - 16);
+
+      ctx.fillStyle = "#08724f";
+      ctx.fillRect(34, 34, canvas.width - 68, canvas.height - 68);
+
+      ctx.strokeStyle = "#2cb585";
+      ctx.lineWidth = 3;
+      ctx.strokeRect(37, 37, canvas.width - 74, canvas.height - 74);
+
+      ctx.setLineDash([6, 6]);
+      ctx.strokeStyle = "rgba(255,255,255,0.14)";
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(canvas.width * 0.25, 42);
+      ctx.lineTo(canvas.width * 0.25, canvas.height - 42);
+      ctx.stroke();
+
+      ctx.beginPath();
+      ctx.moveTo(canvas.width * 0.75, 42);
+      ctx.lineTo(canvas.width * 0.75, canvas.height - 42);
+      ctx.stroke();
+      ctx.setLineDash([]);
+
+      ctx.beginPath();
+      ctx.strokeStyle = "rgba(255,255,255,0.16)";
+      ctx.arc(canvas.width * 0.5, canvas.height * 0.5, 70, 0, Math.PI * 2);
+      ctx.stroke();
+    }
+
+    function drawBall(ball) {
+      ctx.beginPath();
+      ctx.fillStyle = ball.color;
+      ctx.arc(ball.x, ball.y, BALL_R, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.beginPath();
+      ctx.fillStyle = "rgba(255,255,255,0.35)";
+      ctx.arc(ball.x - 4, ball.y - 4, 3.8, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    function drawAimGuide() {
+      if (!appState.dragging || !appState.dragStart || !appState.dragCurrent) return;
+      if (!canShoot()) return;
+
+      const cue = ballById("cue");
+      if (!cue) return;
+
+      const dx = appState.dragCurrent.x - appState.dragStart.x;
+      const dy = appState.dragCurrent.y - appState.dragStart.y;
+      const pull = Math.min(Math.hypot(dx, dy), 220);
+      const power = pull / 220;
+      const nx = dx / (Math.hypot(dx, dy) || 1);
+      const ny = dy / (Math.hypot(dx, dy) || 1);
+
+      const cueStartX = cue.x - nx * (pull + 22);
+      const cueStartY = cue.y - ny * (pull + 22);
+
+      ctx.beginPath();
+      ctx.strokeStyle = "rgba(255,255,255,0.86)";
+      ctx.lineWidth = 4;
+      ctx.moveTo(cueStartX, cueStartY);
+      ctx.lineTo(cue.x, cue.y);
+      ctx.stroke();
+
+      ctx.beginPath();
+      ctx.strokeStyle = "rgba(86, 218, 255, 0.8)";
+      ctx.setLineDash([5, 5]);
+      ctx.lineWidth = 2;
+      ctx.moveTo(cue.x, cue.y);
+      ctx.lineTo(cue.x + nx * 240, cue.y + ny * 240);
+      ctx.stroke();
+      ctx.setLineDash([]);
+
+      appState.powerValue = power;
+      ui.powerBar.style.width = `${power * 100}%`;
+    }
+
+    function drawScene() {
+      drawTable();
+      for (const b of appState.renderBalls) drawBall(b);
+      drawAimGuide();
+    }
+
+    function renderLobby() {
+      const arr = appState.lobbyTables || [];
+      ui.tableCountPill.textContent = `${arr.length} masa`;
+
+      if (!arr.length) {
+        ui.openTables.innerHTML = `<div class="empty">Açık masa yok.</div>`;
+        return;
+      }
+
+      const html = arr.map(t => {
+        const full = t.playerCount >= MAX_PLAYERS;
+        const isJoined = appState.tableId && appState.tableId === t.id;
+        const disabled = !appState.connected || full || !!appState.tableId;
+
+        const names = (t.players || []).map(p => `<span class="tag">${esc(p.nickname)} (${p.score || 0})</span>`).join("");
+
+        return `
+          <article class="table-item">
+            <div class="table-item-head">
+              <div class="table-id">${esc(t.id)}</div>
+              <span class="pill">${t.playerCount}/${MAX_PLAYERS}</span>
+            </div>
+            <div class="table-players">${names || "<span class='tag'>Oyuncu yok</span>"}</div>
+            <button class="btn btn-blue join-btn" data-table="${esc(t.id)}" ${disabled ? "disabled" : ""}>
+              ${isJoined ? "Katıldın" : full ? "Dolu" : "Katıl"}
+            </button>
+          </article>
+        `;
+      }).join("");
+
+      ui.openTables.innerHTML = html;
+      document.querySelectorAll(".join-btn").forEach(btn => {
+        btn.addEventListener("click", () => joinTable(btn.dataset.table));
+      });
+    }
+
+    function renderTurnList() {
+      const t = appState.table;
+      if (!t || !Array.isArray(t.players) || !t.players.length) {
+        ui.turnList.innerHTML = `<div class="empty">Masada oyuncu yok.</div>`;
+        return;
+      }
+
+      const html = t.players.map((p, idx) => {
+        const active = idx === t.turnIndex;
+        return `
+          <div class="turn-item ${active ? "active" : ""}">
+            <div class="turn-name"><span class="dot"></span>${esc(p.nickname)}</div>
+            <div class="score">Puan ${Number(p.score || 0)}</div>
+          </div>
+        `;
+      }).join("");
+
+      ui.turnList.innerHTML = html;
+    }
+
+    function renderChat(list = []) {
+      if (!Array.isArray(list) || !list.length) {
+        ui.chatBox.innerHTML = `<div class="empty">Mesaj yok.</div>`;
+        return;
+      }
+
+      const html = list.slice(-140).map(m => {
+        return `
+          <div class="chat-item">
+            <div class="chat-meta">
+              <span>${esc(m.nickname || "Oyuncu")}</span>
+              <span>${fmtTime(m.ts)}</span>
+            </div>
+            <div>${esc(m.text || "")}</div>
+          </div>
+        `;
+      }).join("");
+
+      ui.chatBox.innerHTML = html;
+      ui.chatBox.scrollTop = ui.chatBox.scrollHeight;
+    }
+
+    function turnText() {
+      const t = appState.table;
+      if (!t) return "-";
+      const p = t.players?.[t.turnIndex];
+      return p ? p.nickname : "-";
+    }
+
+    function applyTable(table) {
+      appState.table = table;
+
+      if (!table) {
+        ui.tableStatePill.textContent = "Masada değil";
+        ui.turnHud.textContent = "Sıra: -";
+        ui.phaseHud.textContent = "Durum: Bekleme";
+        ui.ruleHud.textContent = "3 Bant: 0 · Kırmızı: ✗ · Sarı: ✗";
+        appState.renderBalls = [
+          { id: "cue", color: "#ffffff", x: TABLE_W * 0.28, y: TABLE_H * 0.5, vx: 0, vy: 0 },
+          { id: "red", color: "#ef4c5a", x: TABLE_W * 0.68, y: TABLE_H * 0.43, vx: 0, vy: 0 },
+          { id: "yellow", color: "#ffd34f", x: TABLE_W * 0.74, y: TABLE_H * 0.57, vx: 0, vy: 0 }
+        ];
+        ui.leaveBtn.classList.add("hidden");
+        setStatus("Sunucuya bağlanıp bir masa seç.");
+        renderTurnList();
+        renderChat([]);
+        clearBanner();
+        drawScene();
+        return;
+      }
+
+      ui.leaveBtn.classList.remove("hidden");
+      ui.tableStatePill.textContent = `${table.id} · ${table.status}`;
+      ui.turnHud.textContent = `Sıra: ${turnText()}`;
+      ui.phaseHud.textContent = `Durum: ${table.phase}`;
+      ui.ruleHud.textContent = `3 Bant: ${Number(table.game?.cushionCount || 0)} · Kırmızı: ${table.game?.hitRed ? "✓" : "✗"} · Sarı: ${table.game?.hitYellow ? "✓" : "✗"}`;
+
+      if (Array.isArray(table.game?.balls) && !appState.animating) {
+        appState.renderBalls = table.game.balls.map(b => ({
+          id: b.id,
+          color: b.color,
+          x: b.x,
+          y: b.y,
+          vx: b.vx || 0,
+          vy: b.vy || 0
+        }));
+      }
+
+      let statusText = `Masa: ${table.id}\n`;
+      statusText += `Oyun Durumu: ${table.status}\n`;
+      statusText += `Faz: ${table.phase}\n`;
+      statusText += `Sıra: ${turnText()}\n`;
+      statusText += isMyTurn() ? "Senin sıran. Mouse ile nişan alıp vur." : "Rakibin vuruşunu bekle.";
+      setStatus(statusText);
+
+      renderTurnList();
+      renderChat(table.chat || []);
+
+      if (table.status === "finished" && table.winnerId) {
+        const winner = table.players.find(p => p.id === table.winnerId);
+        if (winner) {
+          if (winner.id === appState.playerId) {
+            showBanner("good", `Kazandın! ${winner.nickname} hedef puana ulaştı.`, `${table.id}|${table.game?.shotNo}`);
+          } else {
+            showBanner("bad", `Oyun bitti. Kazanan: ${winner.nickname}.`, `${table.id}|${table.game?.shotNo}`);
+          }
+        }
+      }
+
+      drawScene();
+    }
+
+    function withAck(eventName, payload = {}) {
+      return new Promise((resolve) => {
+        if (!appState.socket || !appState.connected) {
+          resolve({ ok: false, error: "Socket bağlı değil." });
+          return;
+        }
+        let done = false;
+        const t = setTimeout(() => {
+          if (done) return;
+          done = true;
+          resolve({ ok: false, error: "Sunucu yanıt vermedi." });
+        }, 7000);
+
+        appState.socket.emit(eventName, payload, (res) => {
+          if (done) return;
+          done = true;
+          clearTimeout(t);
+          resolve(res || { ok: false, error: "Bilinmeyen hata" });
+        });
+      });
+    }
+
+    function disconnectSocket() {
+      if (!appState.socket) return;
+      appState.socket.removeAllListeners();
+      appState.socket.disconnect();
+      appState.socket = null;
+      appState.connected = false;
+      appState.tableId = null;
+      appState.playerId = null;
+      applyTable(null);
+      ui.socketStatePill.textContent = "Socket: Kapalı";
+      renderLobby();
+    }
+
+    function connectSocket() {
+      const url = (ui.socketUrlInput.value || "").trim() || defaultSocketUrl();
+      window.localStorage.setItem("carom_socket_url", url);
+      appState.socketUrl = url;
+
+      disconnectSocket();
+
+      const s = io(url, {
+        transports: ["websocket", "polling"],
+        reconnection: true,
+        reconnectionAttempts: 12,
+        reconnectionDelay: 800,
+        timeout: 7000
+      });
+
+      appState.socket = s;
+
+      s.on("connect", () => {
+        appState.connected = true;
+        ui.socketStatePill.textContent = "Socket: Bağlı";
+        setStatus("Sunucuya bağlandın. Masa oluşturabilir veya katılabilirsin.");
+        renderLobby();
+      });
+
+      s.on("disconnect", () => {
+        appState.connected = false;
+        ui.socketStatePill.textContent = "Socket: Kapalı";
+        setStatus("Bağlantı kesildi. Yeniden bağlanmayı dene.");
+      });
+
+      s.on("connect_error", () => {
+        appState.connected = false;
+        ui.socketStatePill.textContent = "Socket: Hata";
+        setStatus("Socket bağlantı hatası. URL kontrol et.");
+      });
+
+      s.on("lobbyUpdate", (tables) => {
+        appState.lobbyTables = Array.isArray(tables) ? tables : [];
+        renderLobby();
+      });
+
+      s.on("tableUpdate", (table) => {
+        if (!table) return;
+        if (appState.tableId && table.id !== appState.tableId) return;
+        applyTable(table);
+      });
+
+      s.on("chatUpdate", (chatList) => {
+        if (!appState.table) return;
+        appState.table.chat = Array.isArray(chatList) ? chatList : [];
+        renderChat(appState.table.chat);
+      });
+
+      s.on("shotAnimation", (payload) => {
+        if (!payload || !Array.isArray(payload.frames)) return;
+        if (!appState.table || payload.tableId !== appState.table.id) return;
+        if (payload.shotNo <= appState.lastShotNoAnimated) return;
+
+        appState.lastShotNoAnimated = payload.shotNo;
+        queueAnimation(payload.frames, payload.result || {});
+      });
+    }
+
+    async function createTable() {
+      if (!appState.connected) {
+        showBanner("bad", "Önce sunucuya bağlan.");
+        return;
+      }
+      if (!appState.nickname) {
+        showBanner("bad", "Nickname girmen gerekiyor.");
+        return;
+      }
+      if (appState.tableId) {
+        showBanner("bad", "Zaten bir masadasın.");
+        return;
+      }
+
+      const res = await withAck("createTable", {
+        nickname: appState.nickname
+      });
+
+      if (!res.ok) {
+        showBanner("bad", res.error || "Masa oluşturulamadı.");
+        return;
+      }
+
+      appState.tableId = res.tableId;
+      appState.playerId = res.playerId;
+      ui.userPill.textContent = `Oyuncu: ${appState.nickname}`;
+      applyTable(res.table || null);
+      renderLobby();
+      clearBanner();
+    }
+
+    async function joinTable(tableId) {
+      if (!appState.connected) {
+        showBanner("bad", "Önce sunucuya bağlan.");
+        return;
+      }
+      if (!appState.nickname) {
+        showBanner("bad", "Nickname girmen gerekiyor.");
+        return;
+      }
+      if (!tableId) return;
+      if (appState.tableId) {
+        showBanner("bad", "Önce mevcut masadan çık.");
+        return;
+      }
+
+      const res = await withAck("joinTable", {
+        tableId,
+        nickname: appState.nickname
+      });
+
+      if (!res.ok) {
+        showBanner("bad", res.error || "Masaya katılamadın.");
+        return;
+      }
+
+      appState.tableId = res.tableId;
+      appState.playerId = res.playerId;
+      ui.userPill.textContent = `Oyuncu: ${appState.nickname}`;
+      applyTable(res.table || null);
+      renderLobby();
+      clearBanner();
+    }
+
+    async function leaveTable() {
+      if (!appState.tableId) return;
+      await withAck("leaveTable", {});
+      appState.tableId = null;
+      appState.table = null;
+      appState.playerId = null;
+      appState.animating = false;
+      appState.animationQueue = [];
+      appState.lastShotNoAnimated = 0;
+      applyTable(null);
+      clearBanner();
+      renderLobby();
+    }
+
+    async function sendChat() {
+      const text = (ui.chatInput.value || "").trim();
+      if (!text) return;
+      if (!appState.tableId) return;
+
+      const res = await withAck("chat", { text });
+      if (!res.ok) {
+        showBanner("bad", res.error || "Mesaj gönderilemedi.");
+        return;
+      }
+
+      ui.chatInput.value = "";
+    }
+
+    async function sendShot(angle, power) {
+      if (!canShoot()) return;
+      const res = await withAck("shot", {
+        angle,
+        power
+      });
+
+      if (!res.ok) {
+        showBanner("bad", res.error || "Atış gönderilemedi.");
+      }
+    }
+
+    function queueAnimation(frames, result) {
+      if (!Array.isArray(frames) || !frames.length) return;
+      appState.animationQueue.push({ frames, result });
+      if (!appState.animating) playNextAnimation();
+    }
+
+    function applyFrame(frame) {
+      if (!frame || !Array.isArray(frame.balls)) return;
+      for (const fb of frame.balls) {
+        const lb = ballById(fb.id);
+        if (!lb) continue;
+        lb.x = fb.x;
+        lb.y = fb.y;
+      }
+      drawScene();
+    }
+
+    function playNextAnimation() {
+      if (!appState.animationQueue.length) {
+        appState.animating = false;
+        drawScene();
+        return;
+      }
+
+      const item = appState.animationQueue.shift();
+      appState.animating = true;
+      let idx = 0;
+
+      const tick = () => {
+        if (idx >= item.frames.length) {
+          appState.animating = false;
+          ui.powerBar.style.width = "0%";
+          appState.powerValue = 0;
+
+          if (item.result) {
+            const text = item.result.valid
+              ? `Geçerli atış! 3 Bant: ${item.result.cushionCount}, Kırmızı: ${item.result.hitRed ? "✓" : "✗"}, Sarı: ${item.result.hitYellow ? "✓" : "✗"}`
+              : `Geçersiz atış. 3 Bant: ${item.result.cushionCount}, Kırmızı: ${item.result.hitRed ? "✓" : "✗"}, Sarı: ${item.result.hitYellow ? "✓" : "✗"}`;
+            showBanner(item.result.valid ? "good" : "bad", text, `${appState.tableId}|${Date.now()}`);
+          }
+
+          playNextAnimation();
+          return;
+        }
+
+        applyFrame(item.frames[idx]);
+        idx += 1;
+        requestAnimationFrame(tick);
+      };
+
+      requestAnimationFrame(tick);
+    }
+
+    function bindCanvasInput() {
+      canvas.addEventListener("mousedown", (e) => {
+        if (!canShoot()) return;
+        const cue = ballById("cue");
+        if (!cue) return;
+
+        const p = pointOnCanvas(e);
+        const d = Math.hypot(p.x - cue.x, p.y - cue.y);
+        if (d > 120) return;
+
+        appState.dragging = true;
+        appState.aimEnabled = true;
+        appState.dragStart = { x: cue.x, y: cue.y };
+        appState.dragCurrent = p;
+      });
+
+      canvas.addEventListener("mousemove", (e) => {
+        if (!appState.dragging) return;
+        appState.dragCurrent = pointOnCanvas(e);
+      });
+
+      window.addEventListener("mouseup", async (e) => {
+        if (!appState.dragging) return;
+
+        const end = pointOnCanvas(e);
+        appState.dragCurrent = end;
+
+        if (canShoot()) {
+          const cue = ballById("cue");
+          if (cue) {
+            const dx = appState.dragStart.x - end.x;
+            const dy = appState.dragStart.y - end.y;
+            const dist = Math.min(Math.hypot(dx, dy), 220);
+            const power = dist / 220;
+            const angle = Math.atan2(dy, dx);
+
+            if (power > 0.05) {
+              await sendShot(angle, power);
+            }
+          }
+        }
+
+        appState.dragging = false;
+        appState.aimEnabled = false;
+        appState.dragStart = null;
+        appState.dragCurrent = null;
+        appState.powerValue = 0;
+        ui.powerBar.style.width = "0%";
+      });
+    }
+
+    function bindUiEvents() {
+      ui.connectBtn.addEventListener("click", connectSocket);
+      ui.createTableBtn.addEventListener("click", createTable);
+      ui.leaveBtn.addEventListener("click", leaveTable);
+      ui.sendChatBtn.addEventListener("click", sendChat);
+
+      ui.chatInput.addEventListener("keydown", (e) => {
+        if (e.key === "Enter") sendChat();
+      });
+
+      ui.saveNicknameBtn.addEventListener("click", () => {
+        const n = nicknameOk(ui.nicknameInput.value);
+        if (n.length < 2) {
+          showBanner("bad", "Nickname en az 2 karakter olmalı.");
+          return;
+        }
+        appState.nickname = n;
+        localStorage.setItem("carom_nick", n);
+        ui.userPill.textContent = `Oyuncu: ${n}`;
+        ui.nicknameModal.classList.add("hidden");
+        setStatus("Sunucu URL girip bağlanabilir, sonra masa oluşturabilirsin.");
+      });
+
+      ui.nicknameInput.addEventListener("keydown", (e) => {
+        if (e.key === "Enter") ui.saveNicknameBtn.click();
+      });
+
+      window.addEventListener("beforeunload", () => {
+        if (appState.socket && appState.connected && appState.tableId) {
+          appState.socket.emit("leaveTable", {});
+        }
+      });
+    }
+
+    function refreshHud() {
+      const t = appState.table;
+      if (!t) return;
+      ui.turnHud.textContent = `Sıra: ${turnText()}`;
+      ui.phaseHud.textContent = `Durum: ${t.phase}`;
+      ui.ruleHud.textContent = `3 Bant: ${Number(t.game?.cushionCount || 0)} · Kırmızı: ${t.game?.hitRed ? "✓" : "✗"} · Sarı: ${t.game?.hitYellow ? "✓" : "✗"}`;
+    }
+
+    function renderLoop() {
+      drawScene();
+      refreshHud();
+      requestAnimationFrame(renderLoop);
+    }
+
+    function initIdentity() {
+      const savedNick = localStorage.getItem("carom_nick") || "";
+      const safe = nicknameOk(savedNick);
+      if (safe.length >= 2) {
+        appState.nickname = safe;
+        ui.userPill.textContent = `Oyuncu: ${safe}`;
+        ui.nicknameModal.classList.add("hidden");
+      } else {
+        ui.nicknameModal.classList.remove("hidden");
+      }
+    }
+
+    function initSocketUrlInput() {
+      ui.socketUrlInput.value = defaultSocketUrl();
+    }
+
+    function initStaticUi() {
+      renderLobby();
+      renderTurnList();
+      renderChat([]);
+      drawScene();
+      setStatus("Nickname girip sunucuya bağlan.");
+    }
+
+    function init() {
+      initIdentity();
+      initSocketUrlInput();
+      initStaticUi();
+      bindUiEvents();
+      bindCanvasInput();
+      renderLoop();
+    }
+
+    init();
+  </script>
+</body>
+</html>
